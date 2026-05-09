@@ -123,7 +123,7 @@ export default function Customers() {
       </div>
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? "Edit Customer" : "Add Customer"} width="max-w-xl">
-        <div className="space-y-4">
+        <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
               <label className="label">Name *</label>
@@ -154,13 +154,13 @@ export default function Customers() {
               <textarea className="input resize-none" rows={2} placeholder="Any notes…" value={form.notes} onChange={(e) => setField("notes", e.target.value)} />
             </div>
           </div>
-          <div className="flex justify-end gap-3 pt-2">
-            <button onClick={() => setModalOpen(false)} className="btn-secondary">Cancel</button>
-            <button onClick={handleSave} disabled={saving} className="btn-primary">
-              {saving ? "Saving…" : editing ? "Update" : "Add Customer"}
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+            <button type="button" onClick={() => setModalOpen(false)} className="btn-secondary">Cancel</button>
+            <button type="submit" disabled={saving} className="btn-primary">
+              {saving ? "Saving…" : editing ? "Update Customer" : "Add Customer"}
             </button>
           </div>
-        </div>
+        </form>
       </Modal>
     </div>
   );

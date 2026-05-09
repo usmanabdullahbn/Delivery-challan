@@ -5,6 +5,7 @@ const nav = [
   { to: "/challans", label: "Challans", icon: "📋" },
   { to: "/customers", label: "Customers", icon: "👤" },
   { to: "/products", label: "Products", icon: "📦" },
+  { to: "/stock", label: "Stock", icon: "📊" },
 ];
 
 export default function Layout({ children }) {

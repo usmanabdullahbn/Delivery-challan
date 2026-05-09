@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../api";
 import Modal from "../components/Modal";
 
-const emptyForm = { name: "", description: "", unit: "Nos", rate: "", category: "General", sku: "" };
+const emptyForm = { name: "", description: "", unit: "Nos", rate: "", category: "General", code: "", minStockLevel: "10" };
 
 const units = ["Nos", "Kg", "L", "m", "Box", "Bag", "Pcs", "Set", "Roll", "Sheet"];
 
@@ -36,7 +36,7 @@ export default function Products() {
 
   const openEdit = (p) => {
     setEditing(p._id);
-    setForm({ name: p.name, description: p.description || "", unit: p.unit || "Nos", rate: p.rate || "", category: p.category || "General", sku: p.sku || "" });
+    setForm({ name: p.name, description: p.description || "", unit: p.unit || "Nos", rate: p.rate || "", category: p.category || "General", code: p.code || "", minStockLevel: p.minStockLevel || "10" });
     setModalOpen(true);
   };
 
@@ -44,7 +44,7 @@ export default function Products() {
     if (!form.name.trim()) return alert("Product name is required");
     setSaving(true);
     try {
-      const payload = { ...form, rate: form.rate !== "" ? Number(form.rate) : 0 };
+      const payload = { ...form, rate: form.rate !== "" ? Number(form.rate) : 0, minStockLevel: Number(form.minStockLevel) || 10 };
       if (editing) {
         await api.put(`/products/${editing}`, payload);
       } else {
@@ -80,7 +80,7 @@ export default function Products() {
       <div className="card p-4">
         <input
           className="input"
-          placeholder="Search by name, SKU or category…"
+          placeholder="Search by name, code or category…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -91,18 +91,20 @@ export default function Products() {
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50">
               <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Product</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">SKU</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Code</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Category</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Unit</th>
+              <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Stock</th>
+              <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Min Level</th>
               <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Rate</th>
               <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {loading ? (
-              <tr><td colSpan={6} className="text-center py-10 text-slate-400 text-sm">Loading…</td></tr>
+              <tr><td colSpan={8} className="text-center py-10 text-slate-400 text-sm">Loading…</td></tr>
             ) : products.length === 0 ? (
-              <tr><td colSpan={6} className="text-center py-10 text-slate-400 text-sm">No products yet.</td></tr>
+              <tr><td colSpan={8} className="text-center py-10 text-slate-400 text-sm">No products yet.</td></tr>
             ) : (
               products.map((p) => (
                 <tr key={p._id} className="hover:bg-slate-50 transition-colors">
@@ -110,13 +112,19 @@ export default function Products() {
                     <div className="font-medium text-slate-800">{p.name}</div>
                     {p.description && <div className="text-xs text-slate-400 mt-0.5">{p.description}</div>}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-500">{p.sku || "—"}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-slate-500">{p.code || "—"}</td>
                   <td className="px-4 py-3">
                     <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
                       {p.category}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-slate-500 text-xs">{p.unit}</td>
+                  <td className="px-4 py-3 text-right font-semibold">
+                    <span className={p.stock <= (p.minStockLevel || 10) ? "text-red-600 font-bold" : "text-green-600"}>{p.stock}</span>
+                  </td>
+                  <td className="px-4 py-3 text-right font-semibold">
+                    <span className="text-slate-700">{p.minStockLevel || 10}</span>
+                  </td>
                   <td className="px-4 py-3 text-right text-slate-800 font-semibold font-mono text-xs">
                     {p.rate ? `PKR ${p.rate}` : "—"}
                   </td>
@@ -133,8 +141,8 @@ export default function Products() {
         </table>
       </div>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? "Edit Product" : "Add Product"} width="max-w-lg">
-        <div className="space-y-4">
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? "Edit Product" : "Add Product"} width="max-w-xl">
+        <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
               <label className="label">Product Name *</label>
@@ -145,8 +153,8 @@ export default function Products() {
               <input className="input" placeholder="Short description" value={form.description} onChange={(e) => setField("description", e.target.value)} />
             </div>
             <div>
-              <label className="label">SKU</label>
-              <input className="input font-mono" placeholder="SKU-001" value={form.sku} onChange={(e) => setField("sku", e.target.value)} />
+              <label className="label">Code</label>
+              <input className="input font-mono" placeholder="CODE-001" value={form.code} onChange={(e) => setField("code", e.target.value)} />
             </div>
             <div>
               <label className="label">Category</label>
@@ -162,14 +170,18 @@ export default function Products() {
               <label className="label">Default Rate (PKR)</label>
               <input className="input font-mono" type="number" min="0" step="0.01" placeholder="0.00" value={form.rate} onChange={(e) => setField("rate", e.target.value)} />
             </div>
+            <div>
+              <label className="label">Min Stock Level</label>
+              <input className="input font-mono" type="number" min="1" placeholder="10" value={form.minStockLevel} onChange={(e) => setField("minStockLevel", e.target.value)} />
+            </div>
           </div>
-          <div className="flex justify-end gap-3 pt-2">
-            <button onClick={() => setModalOpen(false)} className="btn-secondary">Cancel</button>
-            <button onClick={handleSave} disabled={saving} className="btn-primary">
-              {saving ? "Saving…" : editing ? "Update" : "Add Product"}
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+            <button type="button" onClick={() => setModalOpen(false)} className="btn-secondary">Cancel</button>
+            <button type="submit" disabled={saving} className="btn-primary">
+              {saving ? "Saving…" : editing ? "Update Product" : "Add Product"}
             </button>
           </div>
-        </div>
+        </form>
       </Modal>
     </div>
   );

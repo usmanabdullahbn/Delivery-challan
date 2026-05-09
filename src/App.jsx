@@ -6,6 +6,8 @@ import CreateDC from "./pages/CreateDC";
 import EditDC from "./pages/EditDC";
 import Customers from "./pages/Customers";
 import Products from "./pages/Products";
+import Stock from "./pages/Stock";
+import StockActivity from "./pages/StockActivity";
 
 export default function App() {
   return (
@@ -18,6 +20,8 @@ export default function App() {
         <Route path="/challans/edit/:id" element={<EditDC />} />
         <Route path="/customers" element={<Customers />} />
         <Route path="/products" element={<Products />} />
+        <Route path="/stock" element={<Stock />} />
+        <Route path="/stock/activity/:productId" element={<StockActivity />} />
       </Routes>
     </Layout>
   );
