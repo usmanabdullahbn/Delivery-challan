@@ -8,6 +8,10 @@ import Customers from "./pages/Customers";
 import Products from "./pages/Products";
 import Stock from "./pages/Stock";
 import StockActivity from "./pages/StockActivity";
+import Vendors from "./pages/Vendors";
+import Purchases from "./pages/Purchases";
+import CreatePurchase from "./pages/CreatePurchase";
+import EditPurchase from "./pages/EditPurchase";
 
 export default function App() {
   return (
@@ -22,6 +26,10 @@ export default function App() {
         <Route path="/products" element={<Products />} />
         <Route path="/stock" element={<Stock />} />
         <Route path="/stock/activity/:productId" element={<StockActivity />} />
+        <Route path="/vendors" element={<Vendors />} />
+        <Route path="/purchases" element={<Purchases />} />
+        <Route path="/purchases/new" element={<CreatePurchase />} />
+        <Route path="/purchases/edit/:id" element={<EditPurchase />} />
       </Routes>
     </Layout>
   );

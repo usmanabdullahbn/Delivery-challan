@@ -4,6 +4,8 @@ const nav = [
   { to: "/dashboard", label: "Dashboard", icon: "⬛" },
   { to: "/challans", label: "Challans", icon: "📋" },
   { to: "/customers", label: "Customers", icon: "👤" },
+  { to: "/vendors", label: "Vendors", icon: "🏭" },
+  { to: "/purchases", label: "Purchases", icon: "🛒" },
   { to: "/products", label: "Products", icon: "📦" },
   { to: "/stock", label: "Stock", icon: "📊" },
 ];
